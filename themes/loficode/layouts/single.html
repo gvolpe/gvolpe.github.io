@@ -57,7 +57,7 @@
 
             {{ partial "remark42-comments.html" . }}
 
-            {{ $related := .Site.RegularPages.Related . | first 3 }}
+            {{ $related := where (.Site.RegularPages.Related .) "Params.hide_from_related" "ne" true | first 3 }}
             {{ with $related }}
             <div class="related-posts">
                 <h3>Related Content</h3>

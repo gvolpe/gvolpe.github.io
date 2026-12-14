@@ -560,6 +560,19 @@
     return fallback;
   }
 
+  // like rgbTriplet, but keeps the alpha of an rgba() colour as a fourth value, which Remark42
+  // accepts on the variables it only reads as rgb(var(--name))
+  function rgbChannels(value, fallback) {
+    const rgba = value && value.match(/rgba\(([^)]+)\)/);
+    if (rgba) {
+      return rgba[1].split(",").map((part) => part.trim()).join(",");
+    }
+
+    return rgbTriplet(value, fallback);
+  }
+
+  // Remark42 v1.19 reads its colours from named variables holding "r,g,b" values; the numbered
+  // --colorN variables are gone
   function remark42Colors() {
     const isDark = currentRemark42Theme() === "dark";
     const accentPrimary = cssVar("--accent-primary");
@@ -573,45 +586,23 @@
     const border = cssVar("--border-color");
     const codeBg = cssVar("--code-bg");
     const codeText = cssVar("--code-text");
-    const formSurface = isDark ? "#2A194B" : bgCard;
     const formSurfaceMuted = isDark ? "#35235D" : bgSecondary;
-    const formText = isDark ? "#F4F0FF" : textPrimary;
-    const formMutedText = isDark ? "#D7CFF2" : textSecondary;
 
     return {
       "--primary-color": rgbTriplet(accentPrimary, "255,0,107"),
       "--primary-brighter-color": rgbTriplet(accentTertiary, "255,127,80"),
-      "--primary-darker-color": rgbTriplet(accentPrimary, "230,0,95"),
+      "--link-color": rgbTriplet(accentSecondary, "0,255,255"),
+      "--link-hover-color": rgbTriplet(accentTertiary, "255,127,80"),
       "--primary-text-color": rgbTriplet(textPrimary, "45,27,78"),
       "--secondary-text-color": rgbTriplet(textSecondary, "90,75,124"),
-      "--secondary-darker-text-color": rgbTriplet(textMuted, "139,123,168"),
+      "--lighter-text-color": rgbTriplet(textMuted, "139,123,168"),
       "--primary-background-color": rgbTriplet(bgCard, "255,255,255"),
-      "--line-color": border,
-      "--line-brighter-color": border,
-      "--color4": bgSecondary,
-      "--color5": isDark ? formText : "#EEEEEE",
-      "--color6": bgCard,
-      "--color7": formSurfaceMuted,
-      "--color8": formSurface,
-      "--color9": accentSecondary,
-      "--color15": accentPrimary,
-      "--color16": border,
-      "--color19": formSurfaceMuted,
-      "--color20": formMutedText,
-      "--color21": bgSecondary,
-      "--color22": formSurface,
-      "--color23": formSurfaceMuted,
-      "--color24": border,
-      "--color31": border,
-      "--color33": accentTertiary,
-      "--color35": textSecondary,
-      "--color37": textMuted,
-      "--color40": border,
-      "--color41": textPrimary,
-      "--color45": border,
-      "--color46": border,
-      "--color47": "rgba(" + rgbTriplet(accentPrimary, "255,0,107") + ",.3)",
-      "--color48": "rgba(" + rgbTriplet(accentPrimary, "255,0,107") + ",.45)",
+      "--secondary-background-color": rgbTriplet(isDark ? formSurfaceMuted : "#EEEEEE", "238,238,238"),
+      "--highlight-color": rgbChannels(formSurfaceMuted, "255,255,255"),
+      "--line-color": rgbChannels(border, "255,0,107,0.2"),
+      "--line-brighter-color": rgbChannels(border, "255,0,107,0.2"),
+      "--shadow-color": rgbChannels(border, "255,0,107,0.2"),
+      "--ghost-color": rgbChannels(border, "255,0,107,0.2"),
       "--chroma-bg": codeBg,
       "--chroma-base": codeText,
     };

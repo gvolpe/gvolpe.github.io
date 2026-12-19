@@ -215,6 +215,7 @@
       }
 
       const li = document.createElement("li");
+      li.style.setProperty("--toc-level", heading.tagName.slice(1));
       const a = document.createElement("a");
       a.href = `#${heading.id}`;
       a.textContent = heading.textContent;
@@ -1432,6 +1433,7 @@
         }
 
         const li = document.createElement("li");
+        li.style.setProperty("--toc-level", heading.tagName.slice(1));
         const a = document.createElement("a");
         a.href = `#${heading.id}`;
         a.textContent = heading.textContent;
